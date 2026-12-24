@@ -15,6 +15,11 @@ published version is never edited: a change is a new version.
 and v0.5 is written as additive to it. A consolidated v0.4 document is still to be written. Until then, v0.5 together
 with v0.3 describes what implementations do today.
 
+**Conformance:** `CONFORMANCE_MATRIX.md` checks each economic operation (household electricity and C8, settling,
+payments, credit, agents, the market escrow, the offline purse, payroll, the producer exchange, AVERi, recovery, ring
+votes) across the specification, the simulator, the contracts, the gateway, the Ledger and the Messenger: where each
+implements the rule, which test proves it, and what differs. Last worked through on 24 Dec 2026.
+
 **Signatures:** hybrid, a classical key and ML-DSA-65 (FIPS 204), both required. The reference implementation is
 `averato_pq` (github.com/averato/averato_pq).
 
