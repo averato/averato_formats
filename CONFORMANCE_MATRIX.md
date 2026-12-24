@@ -28,7 +28,7 @@ named. Rows not yet worked through say so.
 | 3 | A payment between two participants (no fee) | **verified**, no findings |
 | 4 | Interest-free credit: the essential line of a household, a firm's credit line | **2 divergences, fixed on the test network** (24 Dec); 2 model differences noted |
 | 5 | Agents (AVERa): bridging in within the principal's ceiling, the agent's limits, bringing back | **1 divergence (simulator) and 2 gaps, fixed**; 2 model differences noted |
-| 6 | A market deal in escrow: open, pay, approve, release, dispute, the time lock | **1 divergence**: money relay fees (against OD-5) refused by the Messenger only; now by the Ledger too, the contracts still accept them |
+| 6 | A market deal in escrow: open, pay, approve, release, dispute, the time lock | **verified** after a fix: money relay fees (against OD-5) were refused by the Messenger only; now refused by the Ledger and the contract too (test network; the live chain on its next escrow replacement) |
 | 7 | Offline purse: notes signed, redeemed once | **verified**; 2 gaps (the suggested size; a recovery does not move the purse's wallet) |
 | 8 | Bulk payments and payroll: all or none | **verified**; 1 model difference |
 | 9 | Buying AVER from a licensed producer and selling it back | **verified** (contract, Ledger); 1 model difference, 1 wording issue in the specification, no Messenger test |
@@ -225,8 +225,11 @@ unresolved dispute goes back to the buyer. A deal never fully paid in can be can
    0"; the Messenger refuses anything else. But the Ledger accepted a fee above 0 and passed it on, and the
    contracts still accept it (one contract test even pays a relay in money). A deal opened outside the Messenger
    could pay a relay in money. **Fixed in the Ledger (24 Dec 2026):** `relay_paid_in_money` (400) for a fee above 0,
-   with a test. **To decide (owner):** the contracts should refuse it too (`require(fee == 0)` in `MarketEscrow` and
-   `SessionEscrow`); that means replacing both escrows, so it waits for the next contract replacement.
+   with a test. **Fixed in the contract (owner, 24 Dec 2026):** `MarketEscrow.open` refuses a fee above 0
+   (`RELAY_PAID_IN_MONEY`), and the seller's bond and the fee payouts are gone. Its interface (ACI) is unchanged, so
+   the gateway and the Messenger did not change. Both market escrows (AVER and AVERa) were replaced on the test
+   network the same day; the live chain keeps the earlier escrow until the owner decides. `SessionEscrow` (metered
+   sessions) never had a fee.
 
 **Model difference:**
 2. The simulator's escrow is a plain two-party escrow (release or refund); it has no relay, no time lock and no
@@ -383,15 +386,17 @@ anchors, once; a root is never overwritten.
 
 ## What is open (24 Dec 2026)
 
-All twelve rows are worked through. Open, by who decides:
+All twelve rows are worked through. On the test network, C8 and the agents' top-up (rows 1 and 5) were checked end
+to end on 24 Dec 2026, from the contract through the Ledger to the phone, with a household whose credit was
+restricted. Open, by who decides:
 
 | # | Finding | Row | Who |
 |---|---|---|---|
 | 1 | Replace `EnergyMint` on the live chain with the fixes of rows 2 and 4 (oldest debt first; no credit while restricted; no limit below drawn), as on the test network | 2, 4 | owner (multisig) |
-| 2 | Contracts refuse a relay paid in money (`MarketEscrow`, `SessionEscrow`), with the next escrow replacement | 6 | owner |
+| 2 | Replace both market escrows on the live chain with the one that refuses a relay paid in money (done on the test network, 24 Dec) | 6 | owner |
 | 3 | The Investor Ring: two designs (built AVERi vs. the specification's capacity shares) | 10 | owner |
 | 4 | A recovery moves the offline purse's wallet too (a contract change) | 7, 11 | owner, then the platform |
 | 5 | A company purse in the Messenger (14 days of payroll) | 7 | owner, then the Messenger |
 | 6 | The rings bill says `blocked` for *restricted*; rename in a later API version | 1 | platform and Messenger |
-| 7 | The specification's review table on the euro exchange: say OD-4 kept it | 9 | platform |
+| 7 | ~~The specification's review table on the euro exchange: say OD-4 kept it~~ done, 24 Dec | 9 | — |
 | 8 | Model differences (essential first, classified credit debt, escrow, the exchange, payroll batches) stay documented | 3–9 | — |
